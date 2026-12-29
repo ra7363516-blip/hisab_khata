@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>হিসাবখাতা</title>
+  <style>
+    body { font-family: system-ui, sans-serif; background: #f4f6f8; margin: 0; padding: 16px; color: #111; }
+    .card { background: #fff; border-radius: 12px; padding: 14px; margin-bottom: 12px; box-shadow: 0 1px 4px rgba(0,0,0,.08); }
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .num { font-size: 20px; font-weight: 700; margin-top: 4px; }
+    input, select, button { width: 100%; padding: 10px; margin-top: 8px; border-radius: 8px; border: 1px solid #d0d7de; box-sizing: border-box; font-size: 15px; }
+    button { background: #0f766e; color: #fff; border: none; font-weight: 600; cursor: pointer; }
+    .btn-secondary { background: #334155; }
+    .btn-outline { background: #f1f5f9; color: #0f172a; border: 1px solid #cbd5e1; }
+    .item { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid #eef2f6; gap: 8px; }
+    .item:last-child { border-bottom: none; }
+    .expense { color: #b91c1c; font-weight: 700; }
+    .credit { color: #0f766e; font-weight: 700; }
+    .del { background: #fee2e2; color: #991b1b; width: auto; padding: 6px 10px; margin: 0; font-size: 12px; }
+    .header-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+    .lock-screen {
+      position: fixed; inset: 0; background: #0f766e; display: flex; align-items: center; justify-content: center;
+      padding: 20px; z-index: 999;
+    }
+    .lock-box { background: #fff; width: 100%; max-width: 340px; border-radius: 14px; padding: 20px; text-align: center; box-shadow: 0 10px 25px rgba(0,0,0,.2); }
+    .pin-input { text-align: center; font-size: 20px; letter-spacing: 6px; }
+    .err { color: #b91c1c; font-size: 13px; margin-top: 6px; min-height: 18px; }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+
+  <!-- PIN লক স্ক্রিন -->
+  <div id="lockScreen" class="lock-screen">
+    <div class="lock-box">
+      <h2 style="margin:0 0 6px;">হিসাবখাতা লক</h2>
+      <small style="color:#475569;">প্রবেশ করতে ৪ সংখ্যার PIN দিন</small>
+      <input id="pinInput" class="pin-input" type="password" inputmode="numeric" maxlength="6" placeholder="••••" />
+      <div id="pinErr" class="err"></div>
+      <button onclick="unlockApp()">আনলক করুন</button>
+      <p style="font-size:12px; color:#64748b; margin-top:12px; margin-bottom:0;">ডিফল্ট PIN: <strong>1234</strong></p>
+    </div>
+  </div>
+
+  <!-- মূল অ্যাপ -->
+  <div id="mainApp" class="hidden">
+    <div class="card">
+      <div class="header-row">
+        <h2 style="margin:0;">হিসাবখাতা</h2>
+        <button class="btn-outline" style="width:auto; margin:0; padding:6px 12px; font-size:13px;" onclick="lockNow()">লক করুন</button>
+      </div>
+      <div class="grid">
+        <div><small>মোট খরচ</small><div id="totalExp" class="num expense">৳0</div></div>
+        <div><small>ধার-বাকি (নেট)</small><div id="totalCredit" class="num credit">৳0</div></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <select id="type">
+        <option value="expense">দৈনিক খরচ</option>
+        <option value="credit">ধার দিলাম / পাওনা (+)</option>
+        <option value="debt">ধার নিলাম / দেনা (-)</option>
+      </select>
+      <input id="personOrCat" placeholder="ক্যাটাগরি বা ব্যক্তির নাম (যেমন: বাজার / রনি)" />
+      <input id="amount" type="number" placeholder="টাকার পরিমাণ" />
+      <input id="note" placeholder="নোট (ঐচ্ছিক)" />
+      <button onclick="addEntry()">হিসাব যোগ করুন</button>
+    </div>
+
+    <div class="card">
+      <div class="header-row">
+        <h3 style="margin:0;">সাম্প্রতিক হিসাব</h3>
+        <button class="btn-secondary" style="width:auto; margin:0; padding:7px 12px; font-size:13px;" onclick="downloadCSV()">CSV ডাউনলোড</button>
+      </div>
+      <div id="list"></div>
+    </div>
+
+    <div class="card">
+      <h3 style="margin:0 0 6px; font-size:15px;">PIN পরিবর্তন করুন</h3>
+      <div class="grid">
+        <input id="oldPin" type="password" inputmode="numeric" placeholder="বর্তমান PIN" style="margin-top:4px;" />
+        <input id="newPin" type="password" inputmode="numeric" placeholder="নতুন PIN (৪+ সংখ্যা)" style="margin-top:4px;" />
+      </div>
+      <button class="btn-outline" onclick="changePin()">PIN সেভ করুন</button>
+      <div id="pinChangeMsg" style="font-size:12px; margin-top:6px;"></div>
+    </div>
+  </div>
+
+  <script>
+    const KEY = "hisab_khata_entries_v1";
+    const PIN_KEY = "hisab_khata_pin_v1";
+    let entries = JSON.parse(localStorage.getItem(KEY) || "[]");
+
+    function getSavedPin() {
+      return localStorage.getItem(PIN_KEY) || "1234";
+    }
+
+    function unlockApp() {
+      const input = document.getElementById("pinInput").value.trim();
+      const err = document.getElementById("pinErr");
+      if (input === getSavedPin()) {
+        err.textContent = "";
+        document.getElementById("pinInput").value = "";
+        document.getElementById("lockScreen").classList.add("hidden");
+        document.getElementById("mainApp").classList.remove("hidden");
+        saveAndRender();
+      } else {
+        err.textContent = "ভুল PIN! আবার চেষ্টা করুন।";
+      }
+    }
+
+    document.getElementById("pinInput").addEventListener("keydown", function(e) {
+      if (e.key === "Enter") unlockApp();
+    });
+
+    function lockNow() {
+      document.getElementById("mainApp").classList.add("hidden");
+      document.getElementById("lockScreen").classList.remove("hidden");
+      document.getElementById("pinErr").textContent = "";
+    }
+
+    function changePin() {
+      const oldP = document.getElementById("oldPin").value.trim();
+      const newP = document.getElementById("newPin").value.trim();
+      const msg = document.getElementById("pinChangeMsg");
+
+      if (oldP !== getSavedPin()) {
+        msg.style.color = "#b91c1c";
+        msg.textContent = "বর্তমান PIN সঠিক নয়।";
+        return;
+      }
+      if (!/^\d{4,}$/.test(newP)) {
+        msg.style.color = "#b91c1c";
+        msg.textContent = "নতুন PIN কমপক্ষে ৪ সংখ্যার নম্বর হতে হবে।";
+        return;
+      }
+      localStorage.setItem(PIN_KEY, newP);
+      document.getElementById("oldPin").value = "";
+      document.getElementById("newPin").value = "";
+      msg.style.color = "#0f766e";
+      msg.textContent = "PIN সফলভাবে পরিবর্তন হয়েছে।";
+    }
+
+    function saveAndRender() {
+      localStorage.setItem(KEY, JSON.stringify(entries));
+      let exp = 0, net = 0;
+      const list = document.getElementById("list");
+      list.innerHTML = "";
+      entries.forEach((e, idx) => {
+        if (e.type === "expense") exp += e.amount;
+        if (e.type === "credit") net += e.amount;
+        if (e.type === "debt") net -= e.amount;
+        const row = document.createElement("div");
+        row.className = "item";
+        const label = e.type === "expense" ? "খরচ" : (e.type === "credit" ? "পাওনা" : "দেনা");
+        const dateText = e.date ? ` • ${e.date}` : "";
+        row.innerHTML = `<div><strong>${e.title}</strong> <small>(${label}${dateText})</small><br><small>${e.note || ""}</small></div>
+          <div style="display:flex;gap:8px;align-items:center;">
+            <span class="${e.type === "expense" ? "expense" : "credit"}">৳${e.amount}</span>
+            <button class="del" onclick="removeEntry(${idx})">মুছুন</button>
+          </div>`;
+        list.appendChild(row);
+      });
+      document.getElementById("totalExp").textContent = "৳" + exp;
+      document.getElementById("totalCredit").textContent = (net < 0 ? "-৳" : "৳") + Math.abs(net);
+    }
+
+    function addEntry() {
+      const type = document.getElementById("type").value;
+      const title = document.getElementById("personOrCat").value.trim();
+      const amount = Number(document.getElementById("amount").value);
+      const note = document.getElementById("note").value.trim();
+      if (!title || !amount || amount <= 0) return;
+      const today = new Date().toISOString().slice(0, 10);
+      entries.unshift({ type, title, amount, note, date: today });
+      document.getElementById("personOrCat").value = "";
+      document.getElementById("amount").value = "";
+      document.getElementById("note").value = "";
+      saveAndRender();
+    }
+
+    function removeEntry(idx) {
+      entries.splice(idx, 1);
+      saveAndRender();
+    }
+
+    function downloadCSV() {
+      if (entries.length === 0) {
+        alert("ডাউনলোড করার মতো কোনো হিসাব নেই।");
+        return;
+      }
+      const escapeCSV = (val) => `"${String(val ?? "").replace(/"/g, '""')}"`;
+      const headers = ["তারিখ", "ধরন", "নাম/ক্যাটাগরি", "টাকা", "নোট"];
+      const rows = entries.map(e => {
+        const typeLabel = e.type === "expense" ? "দৈনিক খরচ" : (e.type === "credit" ? "পাওনা (+)" : "দেনা (-)");
+        return [e.date || "", typeLabel, e.title, e.amount, e.note || ""].map(escapeCSV).join(",");
+      });
+      // \uFEFF যোগ করা হয়েছে যেন Excel-এ বাংলা লেখা ভেঙে না যায়
+      const csvContent = "\uFEFF" + [headers.map(escapeCSV).join(","), ...rows].join("\n");
+      const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      const today = new Date().toISOString().slice(0, 10);
+      link.href = url;
+      link.download = `hisab_khata_${today}.csv`;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+    }
+  </script>
+</body>
+</html>
