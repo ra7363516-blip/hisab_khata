@@ -3,212 +3,512 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>হিসাবখাতা</title>
+  <title>হিসাব খাতা</title>
   <style>
-    body { font-family: system-ui, sans-serif; background: #f4f6f8; margin: 0; padding: 16px; color: #111; }
-    .card { background: #fff; border-radius: 12px; padding: 14px; margin-bottom: 12px; box-shadow: 0 1px 4px rgba(0,0,0,.08); }
-    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-    .num { font-size: 20px; font-weight: 700; margin-top: 4px; }
-    input, select, button { width: 100%; padding: 10px; margin-top: 8px; border-radius: 8px; border: 1px solid #d0d7de; box-sizing: border-box; font-size: 15px; }
-    button { background: #0f766e; color: #fff; border: none; font-weight: 600; cursor: pointer; }
-    .btn-secondary { background: #334155; }
-    .btn-outline { background: #f1f5f9; color: #0f172a; border: 1px solid #cbd5e1; }
-    .item { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid #eef2f6; gap: 8px; }
-    .item:last-child { border-bottom: none; }
-    .expense { color: #b91c1c; font-weight: 700; }
-    .credit { color: #0f766e; font-weight: 700; }
-    .del { background: #fee2e2; color: #991b1b; width: auto; padding: 6px 10px; margin: 0; font-size: 12px; }
-    .header-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
-    .lock-screen {
-      position: fixed; inset: 0; background: #0f766e; display: flex; align-items: center; justify-content: center;
-      padding: 20px; z-index: 999;
+    :root {
+      --bg: #f3f6f4;
+      --card: #ffffff;
+      --primary: #0e5b2e;
+      --primary-dark: #093d1e;
+      --text: #16221b;
+      --muted: #5d6d63;
+      --danger: #b91c1c;
+      --border: #dce5df;
     }
-    .lock-box { background: #fff; width: 100%; max-width: 340px; border-radius: 14px; padding: 20px; text-align: center; box-shadow: 0 10px 25px rgba(0,0,0,.2); }
-    .pin-input { text-align: center; font-size: 20px; letter-spacing: 6px; }
-    .err { color: #b91c1c; font-size: 13px; margin-top: 6px; min-height: 18px; }
-    .hidden { display: none !important; }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); }
+    .wrap { max-width: 780px; margin: 0 auto; padding: 16px; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+      margin-bottom: 14px;
+      box-shadow: 0 4px 14px rgba(0,0,0,0.04);
+    }
+    h1, h2, h3 { margin: 0 0 10px; }
+    .brand { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .badge { background: #e6f3eb; color: var(--primary); padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; }
+    label { display: block; font-size: 13px; color: var(--muted); margin: 10px 0 4px; }
+    input, select, button {
+      width: 100%;
+      padding: 11px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      font-size: 15px;
+    }
+    button {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    button:hover { background: var(--primary-dark); }
+    button.secondary { background: #eef2ef; color: var(--text); border: 1px solid var(--border); }
+    button.danger { background: var(--danger); }
+    .row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .summary { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 10px; }
+    .stat { background: #f8faf9; border: 1px solid var(--border); border-radius: 12px; padding: 12px; text-align: center; }
+    .stat small { color: var(--muted); display: block; }
+    .stat strong { font-size: 18px; }
+    .tabs { display: flex; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; }
+    .tabs button { flex: 1; min-width: 120px; }
+    .cmd-grid { display: flex; gap: 8px; flex-wrap: wrap; }
+    .cmd-btn { width: auto; padding: 8px 12px; font-size: 13px; border-radius: 999px; }
+    .list-item {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 10px 0; border-bottom: 1px solid var(--border); gap: 10px;
+    }
+    .list-item:last-child { border-bottom: none; }
+    .in { color: var(--primary); font-weight: 700; }
+    .out { color: var(--danger); font-weight: 700; }
+    .hidden { display: none; }
+    .auth-box { max-width: 430px; margin: 36px auto; }
+    .msg { margin-top: 10px; font-size: 14px; color: var(--primary); font-weight: 600; }
+    .err { color: var(--danger); }
+    .memo-box { border: 1px dashed var(--primary); border-radius: 12px; padding: 14px; margin-top: 12px; background: #fbfdfb; }
+    @media print {
+      .no-print { display: none !important; }
+      body { background: #fff; }
+      .card { box-shadow: none; border: none; }
+    }
   </style>
 </head>
 <body>
+  <!-- Auth স্ক্রিন (লগইন ও রেজিস্ট্রেশন) -->
+  <div id="authScreen" class="wrap">
+    <div class="card auth-box">
+      <div style="text-align:center;margin-bottom:12px;">
+        <span class="badge">HISAB KHATA SECURE</span>
+        <h1 style="margin-top:10px;">হিসাব খাতা অ্যাকাউন্ট</h1>
+        <p style="color:var(--muted);font-size:13px;margin:4px 0 0;">
+          নিজের Gmail ও পাসওয়ার্ড দিয়ে রেজিস্টার বা লগইন করুন
+        </p>
+      </div>
 
-  <!-- PIN লক স্ক্রিন -->
-  <div id="lockScreen" class="lock-screen">
-    <div class="lock-box">
-      <h2 style="margin:0 0 6px;">হিসাবখাতা লক</h2>
-      <small style="color:#475569;">প্রবেশ করতে ৪ সংখ্যার PIN দিন</small>
-      <input id="pinInput" class="pin-input" type="password" inputmode="numeric" maxlength="6" placeholder="••••" />
-      <div id="pinErr" class="err"></div>
-      <button onclick="unlockApp()">আনলক করুন</button>
-      <p style="font-size:12px; color:#64748b; margin-top:12px; margin-bottom:0;">ডিফল্ট PIN: <strong>1234</strong></p>
+      <div class="tabs">
+        <button id="authTabLogin" onclick="switchAuthTab('login')">লগইন</button>
+        <button id="authTabRegister" class="secondary" onclick="switchAuthTab('register')">রেজিস্ট্রেশন</button>
+      </div>
+
+      <!-- লগইন ফর্ম -->
+      <div id="loginForm">
+        <label>Gmail</label>
+        <input type="email" id="loginEmail" autocomplete="username" placeholder="example@gmail.com" />
+        <label>পাসওয়ার্ড</label>
+        <input type="password" id="loginPass" autocomplete="current-password" placeholder="আপনার পাসওয়ার্ড" />
+        <button style="margin-top:12px;" onclick="loginUser()">লগইন করুন</button>
+      </div>
+
+      <!-- রেজিস্ট্রেশন ফর্ম -->
+      <div id="registerForm" class="hidden">
+        <label>Gmail</label>
+        <input type="email" id="regEmail" autocomplete="username" placeholder="example@gmail.com" />
+        <label>নতুন পাসওয়ার্ড (কমপক্ষে ৬ অক্ষর)</label>
+        <input type="password" id="regPass" autocomplete="new-password" placeholder="শক্তিশালী পাসওয়ার্ড দিন" />
+        <label>পাসওয়ার্ড নিশ্চিত করুন</label>
+        <input type="password" id="regPassConf" autocomplete="new-password" placeholder="আবার লিখুন" />
+        <button style="margin-top:12px;" onclick="registerUser()">রেজিস্ট্রেশন সম্পন্ন করুন</button>
+      </div>
+
+      <div id="authMsg" class="msg err"></div>
+      <p style="color:var(--muted);font-size:12px;margin-top:12px;line-height:1.5;">
+        নোট: এটি লোকাল-ভিত্তিক সিকিউরিটি (SHA-256 হ্যাশ)। অন্য ডিভাইস থেকে আইডি অ্যাক্সেস করতে চাইলে ভবিষ্যতে Firebase/Supabase Auth যুক্ত করতে হবে।
+      </p>
     </div>
   </div>
 
   <!-- মূল অ্যাপ -->
-  <div id="mainApp" class="hidden">
-    <div class="card">
-      <div class="header-row">
-        <h2 style="margin:0;">হিসাবখাতা</h2>
-        <button class="btn-outline" style="width:auto; margin:0; padding:6px 12px; font-size:13px;" onclick="lockNow()">লক করুন</button>
+  <div id="appScreen" class="wrap hidden">
+    <div class="card brand no-print">
+      <div>
+        <h1>হিসাব খাতা</h1>
+        <small id="currentUserLabel" style="color:var(--muted);"></small>
       </div>
-      <div class="grid">
-        <div><small>মোট খরচ</small><div id="totalExp" class="num expense">৳0</div></div>
-        <div><small>ধার-বাকি (নেট)</small><div id="totalCredit" class="num credit">৳0</div></div>
+      <div style="display:flex;gap:8px;width:auto;">
+        <button class="secondary" style="width:auto;padding:8px 12px;" onclick="exportCSV()">CSV</button>
+        <button class="danger" style="width:auto;padding:8px 12px;" onclick="logoutUser()">লগআউট</button>
       </div>
     </div>
 
-    <div class="card">
-      <select id="type">
-        <option value="expense">দৈনিক খরচ</option>
-        <option value="credit">ধার দিলাম / পাওনা (+)</option>
-        <option value="debt">ধার নিলাম / দেনা (-)</option>
-      </select>
-      <input id="personOrCat" placeholder="ক্যাটাগরি বা ব্যক্তির নাম (যেমন: বাজার / রনি)" />
-      <input id="amount" type="number" placeholder="টাকার পরিমাণ" />
-      <input id="note" placeholder="নোট (ঐচ্ছিক)" />
-      <button onclick="addEntry()">হিসাব যোগ করুন</button>
+    <div class="tabs no-print">
+      <button id="tabOps" onclick="switchTab('ops')">অপশনস</button>
+      <button id="tabMemo" class="secondary" onclick="switchTab('memo')">ক্যাশ মেমো</button>
+      <button id="tabPass" class="secondary" onclick="switchTab('pass')">Change Pass</button>
     </div>
 
-    <div class="card">
-      <div class="header-row">
-        <h3 style="margin:0;">সাম্প্রতিক হিসাব</h3>
-        <button class="btn-secondary" style="width:auto; margin:0; padding:7px 12px; font-size:13px;" onclick="downloadCSV()">CSV ডাউনলোড</button>
+    <!-- অপশনস ট্যাব -->
+    <div id="opsTab">
+      <div class="card no-print">
+        <h3>দ্রুত অপশন</h3>
+        <div class="cmd-grid">
+          <button class="secondary cmd-btn" onclick="selectCmd('/বাকি টাকা+বিক্রি করা পণ্য')">/বাকি টাকা+বিক্রি করা পণ্য</button>
+          <button class="secondary cmd-btn" onclick="selectCmd('/আজকের ক্রয়+বিক্রয়')">/আজকের ক্রয়+বিক্রয়</button>
+          <button class="secondary cmd-btn" onclick="selectCmd('/আদায়কৃত টাকা')">/আদায়কৃত টাকা</button>
+          <button class="secondary cmd-btn" onclick="selectCmd('/ক্যাশ মেমো তৈরি')">/ক্যাশ মেমো তৈরি</button>
+          <button class="secondary cmd-btn" onclick="selectCmd('/দৈনিক লাভ&লস')">/দৈনিক লাভ&লস</button>
+          <button class="secondary cmd-btn" onclick="selectCmd('/মাসিক লাভ&লস')">/মাসিক লাভ&লস</button>
+          <button class="secondary cmd-btn" onclick="selectCmd('/জমাকৃত টাকা')">/জমাকৃত টাকা</button>
+        </div>
       </div>
-      <div id="list"></div>
+
+      <div class="card">
+        <div class="brand">
+          <h3 id="activeCmdTitle">/বাকি টাকা+বিক্রি করা পণ্য</h3>
+          <span class="badge" id="activeDateBadge"></span>
+        </div>
+        <div class="summary" id="opsSummary"></div>
+      </div>
+
+      <div class="card no-print">
+        <h3>নতুন হিসাব যোগ করুন</h3>
+        <div class="row">
+          <div>
+            <label>ক্যাটাগরি</label>
+            <select id="entryCategory">
+              <option value="due">বাকি টাকা+বিক্রি করা পণ্য</option>
+              <option value="buy">আজকের ক্রয় (ব্যয়)</option>
+              <option value="sell">আজকের বিক্রয় (আয়)</option>
+              <option value="collected">আদায়কৃত টাকা</option>
+              <option value="deposit">জমাকৃত টাকা</option>
+            </select>
+          </div>
+          <div>
+            <label>টাকার পরিমাণ</label>
+            <input type="number" id="entryAmount" min="0" step="any" placeholder="0" />
+          </div>
+        </div>
+        <div class="row">
+          <div>
+            <label>ক্রেতা / পণ্য / বিবরণ</label>
+            <input type="text" id="entryNote" placeholder="যেমন: রহিম - চাল ৫ কেজি" />
+          </div>
+          <div>
+            <label>তারিখ</label>
+            <input type="date" id="entryDate" />
+          </div>
+        </div>
+        <button style="margin-top:12px;" onclick="addRecord()">সংরক্ষণ করুন</button>
+      </div>
+
+      <div class="card">
+        <h3>সংশ্লিষ্ট তালিকা</h3>
+        <div id="recordList"></div>
+      </div>
     </div>
 
-    <div class="card">
-      <h3 style="margin:0 0 6px; font-size:15px;">PIN পরিবর্তন করুন</h3>
-      <div class="grid">
-        <input id="oldPin" type="password" inputmode="numeric" placeholder="বর্তমান PIN" style="margin-top:4px;" />
-        <input id="newPin" type="password" inputmode="numeric" placeholder="নতুন PIN (৪+ সংখ্যা)" style="margin-top:4px;" />
+    <!-- ক্যাশ মেমো ট্যাব -->
+    <div id="memoTab" class="hidden">
+      <div class="card no-print">
+        <h3>/ক্যাশ মেমো তৈরি</h3>
+        <div class="row">
+          <div>
+            <label>ক্রেতার নাম</label>
+            <input type="text" id="memoCustomer" placeholder="ক্রেতার নাম লিখুন" />
+          </div>
+          <div>
+            <label>মেমো নম্বর</label>
+            <input type="text" id="memoNumber" placeholder="যেমন: M-101" />
+          </div>
+        </div>
+        <div class="row">
+          <div>
+            <label>পণ্য / বিবরণ</label>
+            <input type="text" id="memoItem" placeholder="পণ্য বা সেবার নাম" />
+          </div>
+          <div>
+            <label>মোট টাকা</label>
+            <input type="number" id="memoTotal" min="0" step="any" placeholder="0" />
+          </div>
+        </div>
+        <div class="row" style="margin-top:12px;">
+          <button onclick="createMemo()">মেমো তৈরি করুন</button>
+          <button class="secondary" onclick="window.print()">প্রিন্ট / PDF</button>
+        </div>
       </div>
-      <button class="btn-outline" onclick="changePin()">PIN সেভ করুন</button>
-      <div id="pinChangeMsg" style="font-size:12px; margin-top:6px;"></div>
+
+      <div class="card">
+        <h3>ক্যাশ মেমো প্রিভিউ</h3>
+        <div id="memoContent" class="memo-box">
+          <p style="color:var(--muted);margin:0;">এখনো কোনো মেমো তৈরি করা হয়নি।</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Change Pass ট্যাব -->
+    <div id="passTab" class="hidden no-print">
+      <div class="card">
+        <h3>Change Pass (নিজের পাসওয়ার্ড বদলান)</h3>
+        <label>বর্তমান পাসওয়ার্ড</label>
+        <input type="password" id="curPass" autocomplete="current-password" placeholder="বর্তমান পাসওয়ার্ড" />
+        <label>নতুন পাসওয়ার্ড (কমপক্ষে ৬ অক্ষর)</label>
+        <input type="password" id="newPass" autocomplete="new-password" placeholder="নতুন পাসওয়ার্ড" />
+        <label>নতুন পাসওয়ার্ড নিশ্চিত করুন</label>
+        <input type="password" id="confPass" autocomplete="new-password" placeholder="আবার লিখুন" />
+        <button style="margin-top:12px;" onclick="saveNewPass()">পাসওয়ার্ড সেভ করুন</button>
+        <div id="passMsg" class="msg"></div>
+      </div>
     </div>
   </div>
 
   <script>
-    const KEY = "hisab_khata_entries_v1";
-    const PIN_KEY = "hisab_khata_pin_v1";
-    let entries = JSON.parse(localStorage.getItem(KEY) || "[]");
+    const USERS_KEY = "hisab_khata_users_v1";
+    const SESSION_KEY = "hisab_khata_session_email_v1";
 
-    function getSavedPin() {
-      return localStorage.getItem(PIN_KEY) || "1234";
+    let currentEmail = null;
+    let currentCmd = "/বাকি টাকা+বিক্রি করা পণ্য";
+
+    function todayISO() {
+      return new Date().toISOString().slice(0, 10);
     }
 
-    function unlockApp() {
-      const input = document.getElementById("pinInput").value.trim();
-      const err = document.getElementById("pinErr");
-      if (input === getSavedPin()) {
-        err.textContent = "";
-        document.getElementById("pinInput").value = "";
-        document.getElementById("lockScreen").classList.add("hidden");
-        document.getElementById("mainApp").classList.remove("hidden");
-        saveAndRender();
-      } else {
-        err.textContent = "ভুল PIN! আবার চেষ্টা করুন।";
+    function normalizeEmail(email) {
+      return String(email || "").trim().toLowerCase();
+    }
+
+    function isValidGmail(email) {
+      return /^[a-z0-9._%+-]+@gmail\.com$/.test(email);
+    }
+
+    async function hashPassword(password) {
+      const data = new TextEncoder().encode(password);
+      const buf = await crypto.subtle.digest("SHA-256", data);
+      return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, "0")).join("");
+    }
+
+    function getUsers() {
+      try {
+        return JSON.parse(localStorage.getItem(USERS_KEY) || "{}");
+      } catch {
+        return {};
       }
     }
 
-    document.getElementById("pinInput").addEventListener("keydown", function(e) {
-      if (e.key === "Enter") unlockApp();
-    });
-
-    function lockNow() {
-      document.getElementById("mainApp").classList.add("hidden");
-      document.getElementById("lockScreen").classList.remove("hidden");
-      document.getElementById("pinErr").textContent = "";
+    function saveUsers(users) {
+      localStorage.setItem(USERS_KEY, JSON.stringify(users));
     }
 
-    function changePin() {
-      const oldP = document.getElementById("oldPin").value.trim();
-      const newP = document.getElementById("newPin").value.trim();
-      const msg = document.getElementById("pinChangeMsg");
+    function recordsKey(email) {
+      return `hisab_khata_records_${email}`;
+    }
 
-      if (oldP !== getSavedPin()) {
-        msg.style.color = "#b91c1c";
-        msg.textContent = "বর্তমান PIN সঠিক নয়।";
+    function memoKey(email) {
+      return `hisab_khata_memo_${email}`;
+    }
+
+    function switchAuthTab(mode) {
+      const isLogin = mode === "login";
+      document.getElementById("loginForm").classList.toggle("hidden", !isLogin);
+      document.getElementById("registerForm").classList.toggle("hidden", isLogin);
+      document.getElementById("authTabLogin").className = isLogin ? "" : "secondary";
+      document.getElementById("authTabRegister").className = isLogin ? "secondary" : "";
+      document.getElementById("authMsg").textContent = "";
+    }
+
+    async function registerUser() {
+      const email = normalizeEmail(document.getElementById("regEmail").value);
+      const pass = document.getElementById("regPass").value;
+      const conf = document.getElementById("regPassConf").value;
+      const msg = document.getElementById("authMsg");
+
+      if (!isValidGmail(email)) {
+        msg.className = "msg err";
+        msg.textContent = "সঠিক @gmail.com ঠিকানা দিন।";
         return;
       }
-      if (!/^\d{4,}$/.test(newP)) {
-        msg.style.color = "#b91c1c";
-        msg.textContent = "নতুন PIN কমপক্ষে ৪ সংখ্যার নম্বর হতে হবে।";
+      if (pass.length < 6) {
+        msg.className = "msg err";
+        msg.textContent = "পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের হতে হবে।";
         return;
       }
-      localStorage.setItem(PIN_KEY, newP);
-      document.getElementById("oldPin").value = "";
-      document.getElementById("newPin").value = "";
-      msg.style.color = "#0f766e";
-      msg.textContent = "PIN সফলভাবে পরিবর্তন হয়েছে।";
-    }
-
-    function saveAndRender() {
-      localStorage.setItem(KEY, JSON.stringify(entries));
-      let exp = 0, net = 0;
-      const list = document.getElementById("list");
-      list.innerHTML = "";
-      entries.forEach((e, idx) => {
-        if (e.type === "expense") exp += e.amount;
-        if (e.type === "credit") net += e.amount;
-        if (e.type === "debt") net -= e.amount;
-        const row = document.createElement("div");
-        row.className = "item";
-        const label = e.type === "expense" ? "খরচ" : (e.type === "credit" ? "পাওনা" : "দেনা");
-        const dateText = e.date ? ` • ${e.date}` : "";
-        row.innerHTML = `<div><strong>${e.title}</strong> <small>(${label}${dateText})</small><br><small>${e.note || ""}</small></div>
-          <div style="display:flex;gap:8px;align-items:center;">
-            <span class="${e.type === "expense" ? "expense" : "credit"}">৳${e.amount}</span>
-            <button class="del" onclick="removeEntry(${idx})">মুছুন</button>
-          </div>`;
-        list.appendChild(row);
-      });
-      document.getElementById("totalExp").textContent = "৳" + exp;
-      document.getElementById("totalCredit").textContent = (net < 0 ? "-৳" : "৳") + Math.abs(net);
-    }
-
-    function addEntry() {
-      const type = document.getElementById("type").value;
-      const title = document.getElementById("personOrCat").value.trim();
-      const amount = Number(document.getElementById("amount").value);
-      const note = document.getElementById("note").value.trim();
-      if (!title || !amount || amount <= 0) return;
-      const today = new Date().toISOString().slice(0, 10);
-      entries.unshift({ type, title, amount, note, date: today });
-      document.getElementById("personOrCat").value = "";
-      document.getElementById("amount").value = "";
-      document.getElementById("note").value = "";
-      saveAndRender();
-    }
-
-    function removeEntry(idx) {
-      entries.splice(idx, 1);
-      saveAndRender();
-    }
-
-    function downloadCSV() {
-      if (entries.length === 0) {
-        alert("ডাউনলোড করার মতো কোনো হিসাব নেই।");
+      if (pass !== conf) {
+        msg.className = "msg err";
+        msg.textContent = "পাসওয়ার্ড দুটি মেলেনি।";
         return;
       }
-      const escapeCSV = (val) => `"${String(val ?? "").replace(/"/g, '""')}"`;
-      const headers = ["তারিখ", "ধরন", "নাম/ক্যাটাগরি", "টাকা", "নোট"];
-      const rows = entries.map(e => {
-        const typeLabel = e.type === "expense" ? "দৈনিক খরচ" : (e.type === "credit" ? "পাওনা (+)" : "দেনা (-)");
-        return [e.date || "", typeLabel, e.title, e.amount, e.note || ""].map(escapeCSV).join(",");
-      });
-      // \uFEFF যোগ করা হয়েছে যেন Excel-এ বাংলা লেখা ভেঙে না যায়
-      const csvContent = "\uFEFF" + [headers.map(escapeCSV).join(","), ...rows].join("\n");
-      const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
-      const url = URL.createObjectURL(blob);
-      const link = document.createElement("a");
-      const today = new Date().toISOString().slice(0, 10);
-      link.href = url;
-      link.download = `hisab_khata_${today}.csv`;
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
-      URL.revokeObjectURL(url);
+
+      const users = getUsers();
+      if (users[email]) {
+        msg.className = "msg err";
+        msg.textContent = "এই Gmail দিয়ে ইতিমধ্যে অ্যাকাউন্ট আছে। লগইন করুন।";
+        return;
+      }
+
+      users[email] = { passwordHash: await hashPassword(pass), createdAt: todayISO() };
+      saveUsers(users);
+      localStorage.setItem(SESSION_KEY, email);
+
+      document.getElementById("regEmail").value = "";
+      document.getElementById("regPass").value = "";
+      document.getElementById("regPassConf").value = "";
+      enterApp(email);
     }
-  </script>
-</body>
-</html>
+
+    async function loginUser() {
+      const email = normalizeEmail(document.getElementById("loginEmail").value);
+      const pass = document.getElementById("loginPass").value;
+      const msg = document.getElementById("authMsg");
+
+      const users = getUsers();
+      if (!users[email]) {
+        msg.className = "msg err";
+        msg.textContent = "এই Gmail-এ কোনো অ্যাকাউন্ট নেই। আগে রেজিস্ট্রেশন করুন।";
+        return;
+      }
+
+      const hash = await hashPassword(pass);
+      if (users[email].passwordHash !== hash) {
+        msg.className = "msg err";
+        msg.textContent = "ভুল পাসওয়ার্ড!";
+        return;
+      }
+
+      localStorage.setItem(SESSION_KEY, email);
+      document.getElementById("loginPass").value = "";
+      enterApp(email);
+    }
+
+    function logoutUser() {
+      currentEmail = null;
+      localStorage.removeItem(SESSION_KEY);
+      document.getElementById("appScreen").classList.add("hidden");
+      document.getElementById("authScreen").classList.remove("hidden");
+    }
+
+    function enterApp(email) {
+      currentEmail = email;
+      document.getElementById("authMsg").textContent = "";
+      document.getElementById("authScreen").classList.add("hidden");
+      document.getElementById("appScreen").classList.remove("hidden");
+      document.getElementById("currentUserLabel").textContent = `লগইন: ${email}`;
+      document.getElementById("entryDate").value = todayISO();
+      document.getElementById("activeDateBadge").textContent = todayISO();
+      renderOps();
+      renderMemo();
+    }
+
+    function switchTab(tab) {
+      document.getElementById("opsTab").classList.toggle("hidden", tab !== "ops");
+      document.getElementById("memoTab").classList.toggle("hidden", tab !== "memo");
+      document.getElementById("passTab").classList.toggle("hidden", tab !== "pass");
+
+      document.getElementById("tabOps").className = tab === "ops" ? "" : "secondary";
+      document.getElementById("tabMemo").className = tab === "memo" ? "" : "secondary";
+      document.getElementById("tabPass").className = tab === "pass" ? "" : "secondary";
+    }
+
+    function selectCmd(cmd) {
+      currentCmd = cmd;
+      if (cmd === "/ক্যাশ মেমো তৈরি") {
+        switchTab("memo");
+        return;
+      }
+      const mapCat = {
+        "/বাকি টাকা+বিক্রি করা পণ্য": "due",
+        "/আজকের ক্রয়+বিক্রয়": "sell",
+        "/আদায়কৃত টাকা": "collected",
+        "/জমাকৃত টাকা": "deposit"
+      };
+      if (mapCat[cmd]) {
+        document.getElementById("entryCategory").value = mapCat[cmd];
+      }
+      renderOps();
+    }
+
+    async function saveNewPass() {
+      const cur = document.getElementById("curPass").value;
+      const next = document.getElementById("newPass").value;
+      const conf = document.getElementById("confPass").value;
+      const msg = document.getElementById("passMsg");
+
+      const users = getUsers();
+      const user = users[currentEmail];
+      if (!user || user.passwordHash !== await hashPassword(cur)) {
+        msg.className = "msg err";
+        msg.textContent = "বর্তমান পাসওয়ার্ড সঠিক নয়।";
+        return;
+      }
+      if (next.length < 6) {
+        msg.className = "msg err";
+        msg.textContent = "নতুন পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের হতে হবে।";
+        return;
+      }
+      if (next !== conf) {
+        msg.className = "msg err";
+        msg.textContent = "নতুন পাসওয়ার্ড দুটি মেলেনি।";
+        return;
+      }
+
+      user.passwordHash = await hashPassword(next);
+      users[currentEmail] = user;
+      saveUsers(users);
+
+      document.getElementById("curPass").value = "";
+      document.getElementById("newPass").value = "";
+      document.getElementById("confPass").value = "";
+      msg.className = "msg";
+      msg.textContent = "পাসওয়ার্ড সফলভাবে পরিবর্তন হয়েছে।";
+    }
+
+    function getRecords() {
+      if (!currentEmail) return [];
+      try {
+        return JSON.parse(localStorage.getItem(recordsKey(currentEmail)) || "[]");
+      } catch {
+        return [];
+      }
+    }
+
+    function addRecord() {
+      if (!currentEmail) return;
+      const category = document.getElementById("entryCategory").value;
+      const amount = parseFloat(document.getElementById("entryAmount").value);
+      const note = document.getElementById("entryNote").value.trim() || "হিসাব";
+      const date = document.getElementById("entryDate").value || todayISO();
+
+      if (!amount || amount <= 0) return;
+
+      const records = getRecords();
+      records.unshift({ id: Date.now(), category, amount, note, date });
+      localStorage.setItem(recordsKey(currentEmail), JSON.stringify(records));
+      document.getElementById("entryAmount").value = "";
+      document.getElementById("entryNote").value = "";
+      renderOps();
+    }
+
+    function deleteRecord(id) {
+      if (!currentEmail) return;
+      const records = getRecords().filter(r => r.id !== id);
+      localStorage.setItem(recordsKey(currentEmail), JSON.stringify(records));
+      renderOps();
+    }
+
+    function sumBy(records, filterFn) {
+      return records.filter(filterFn).reduce((acc, r) => acc + Number(r.amount || 0), 0);
+    }
+
+    function renderOps() {
+      const records = getRecords();
+      const today = todayISO();
+      const month = today.slice(0, 7);
+
+      document.getElementById("activeCmdTitle").textContent = currentCmd;
+
+      const dueTotal = sumBy(records, r => r.category === "due");
+      const todayBuy = sumBy(records, r => r.category === "buy" && r.date === today);
+      const todaySell = sumBy(records, r => r.category === "sell" && r.date === today);
+      const collectedTotal = sumBy(records, r => r.category === "collected");
+      const depositTotal = sumBy(records, r => r.category === "deposit");
+      const monthSell = sumBy(records, r => r.category === "sell" && r.date.startsWith(month));
+      const monthBuy = sumBy(records, r => r.category === "buy" && r.date.startsWith(month));
+
+      const summaryEl = document.getElementById("opsSummary");
+      if (currentCmd === "/দৈনিক লাভ&লস") {
+        const diff = todaySell - todayBuy;
+        summaryEl.innerHTML = `
+          <div class="stat"><small>আজকের বিক্রয়</small><strong class="in">${todaySell}</strong></div>
+          <div class="stat"><small>আজকের ক্রয়</small><strong class="out">${todayBuy}</strong></div>
+          <div class="stat"><small>${diff >= 0 ? "দৈনিক লাভ" : "দৈনিক লস"}</small><strong class="${diff >= 0 ? "in" : "out"}">${diff}</strong></div>
+        `;
+      } else if (currentCmd
