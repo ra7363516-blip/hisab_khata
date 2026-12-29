@@ -19,18 +19,6 @@
     * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
     body { margin: 0; padding: 0; background: var(--bg); color: var(--text); }
 
-    /* Login Screen */
-    #login-screen {
-      display: flex; justify-content: center; align-items: center;
-      min-height: 100vh; padding: 20px; background: linear-gradient(135deg, #0f766e, #0d9488);
-    }
-    .login-box {
-      background: white; padding: 30px; border-radius: 16px; width: 100%; max-width: 380px;
-      box-shadow: 0 10px 25px rgba(0,0,0,0.2); text-align: center;
-    }
-    .login-box h2 { color: var(--primary); margin-bottom: 5px; }
-    .login-box p { color: #64748b; font-size: 14px; margin-bottom: 20px; }
-
     /* Inputs & Buttons */
     input, select, textarea {
       width: 100%; padding: 12px; margin: 8px 0; border: 1px solid #cbd5e1;
@@ -48,7 +36,7 @@
     .btn-back { background: #475569; margin-bottom: 15px; width: auto; padding: 8px 16px; font-size: 14px; }
 
     /* App Container */
-    #app-screen { display: none; max-width: 600px; margin: 0 auto; min-height: 100vh; background: var(--bg); padding-bottom: 30px; }
+    #app-screen { max-width: 600px; margin: 0 auto; min-height: 100vh; background: var(--bg); padding-bottom: 30px; }
 
     /* Banner / Logo */
     .banner {
@@ -63,10 +51,6 @@
     }
     .banner h1 { margin: 0; font-size: 24px; }
     .banner p { margin: 5px 0 0; opacity: 0.9; font-size: 13px; }
-    .logout-btn {
-      position: absolute; top: 15px; right: 15px; background: rgba(255,255,255,0.2);
-      color: white; border: none; padding: 6px 12px; width: auto; margin: 0; font-size: 12px;
-    }
 
     /* Dashboard Grid */
     .grid {
@@ -131,24 +115,10 @@
 </head>
 <body>
 
-  <!-- 1. LOGIN SCREEN -->
-  <div id="login-screen">
-    <div class="login-box">
-      <div class="banner-logo" style="background: #0f766e; color: white;">📒</div>
-      <h2>হিসাব খাতা</h2>
-      <p>আপনার ডিজিটাল ব্যবসার সহকারী</p>
-      <input type="text" id="username" placeholder="User Name (ডিফল্ট: admin)">
-      <input type="password" id="password" placeholder="Password (ডিফল্ট: 1234)">
-      <button onclick="login()">লগইন করুন</button>
-      <p id="login-err" style="color: red; margin-top: 10px; font-weight: bold;"></p>
-    </div>
-  </div>
-
-  <!-- 2. MAIN APP SCREEN -->
+  <!-- MAIN APP SCREEN -->
   <div id="app-screen">
     <!-- Top Banner / Logo -->
     <div class="banner">
-      <button class="logout-btn" onclick="logout()">লগআউট</button>
       <div class="banner-logo">📒</div>
       <h1>হিসাব খাতা (Hisab Khata)</h1>
       <p>সহজ ও নিরাপদ দৈনিক আয়-ব্যয় এবং মেমো ব্যবস্থাপনা</p>
@@ -392,32 +362,11 @@
   </div>
 
   <script>
-    // Set default date to today for all date inputs
     const todayStr = new Date().toISOString().split('T')[0];
     document.querySelectorAll('input[type="date"]').forEach(el => el.value = todayStr);
 
-    // Load transactions from localStorage
     let transactions = JSON.parse(localStorage.getItem('hisab_khata_tx')) || [];
 
-    // Login Function
-    function login() {
-      const u = document.getElementById('username').value.trim();
-      const p = document.getElementById('password').value.trim();
-      if (u === 'admin' && p === '1234') {
-        document.getElementById('login-screen').style.display = 'none';
-        document.getElementById('app-screen').style.display = 'block';
-        updateTotals();
-      } else {
-        document.getElementById('login-err').innerText = 'ভুল ইউজারনেম বা পাসওয়ার্ড! (admin / 1234 দিন)';
-      }
-    }
-
-    function logout() {
-      document.getElementById('app-screen').style.display = 'none';
-      document.getElementById('login-screen').style.display = 'flex';
-    }
-
-    // Navigation
     function openPage(pageId) {
       document.getElementById('dashboard').style.display = 'none';
       document.querySelectorAll('.page-section').forEach(p => p.style.display = 'none');
@@ -441,7 +390,6 @@
       catch { calcDisplay.value = 'Error'; }
     }
 
-    // Save Transaction Helper
     function saveTx(type, note, amount, date) {
       transactions.unshift({
         id: Date.now(),
@@ -455,4 +403,46 @@
     }
 
     function addTransaction(type, noteId, amtId, dateId) {
-      const note = documen
+      const note = document.getElementById(noteId).value.trim() || type;
+      const amt = document.getElementById(amtId).value;
+      const date = document.getElementById(dateId).value || todayStr;
+      if (!amt || amt <= 0) { alert('সঠিক টাকার পরিমাণ দিন!'); return; }
+      saveTx(type, note, amt, date);
+      document.getElementById(noteId).value = '';
+      document.getElementById(amtId).value = '';
+      alert('সফলভাবে সেভ হয়েছে!');
+    }
+
+    function generateDueMemo() {
+      const name = document.getElementById('due-name').value;
+      const address = document.getElementById('due-address').value;
+      const phone = document.getElementById('due-phone').value;
+      const product = document.getElementById('due-product').value;
+      const amount = document.getElementById('due-amount').value;
+      const date = document.getElementById('due-date').value;
+      if (!name || !amount) { alert('নাম ও টাকার পরিমাণ আবশ্যক!'); return; }
+
+      document.getElementById('m-due-name').innerText = name;
+      document.getElementById('m-due-address').innerText = address;
+      document.getElementById('m-due-phone').innerText = phone;
+      document.getElementById('m-due-product').innerText = product;
+      document.getElementById('m-due-amount').innerText = amount + ' টাকা';
+      document.getElementById('m-due-date').innerText = date;
+      document.getElementById('due-memo-preview').style.display = 'block';
+
+      saveTx('বাকি বিক্রি', `${name} (${product})`, amount, date);
+    }
+
+    function generateCollectMemo() {
+      const name = document.getElementById('col-name').value;
+      const address = document.getElementById('col-address').value;
+      const phone = document.getElementById('col-phone').value;
+      const amount = document.getElementById('col-amount').value;
+      const date = document.getElementById('col-date').value;
+      if (!name || !amount) { alert('নাম ও টাকার পরিমাণ আবশ্যক!'); return; }
+
+      document.getElementById('m-col-name').innerText = name;
+      document.getElementById('m-col-address').innerText = address;
+      document.getElementById('m-col-phone').innerText = phone;
+      document.getElementById('m-col-amount').innerText = amount + ' টাকা';
+      document.getElementById
